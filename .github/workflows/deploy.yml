@@ -43,53 +43,66 @@ jobs:
           set -euo pipefail
 
           APP_DIR="/var/www/vhosts/hiddenfoodspots.com/web"
+          APP_NAME="hfs-web"
+          APP_PORT="3001"
 
           echo "Starting HFS Web deployment..."
           cd "$APP_DIR"
 
-          # Preserve server environment configuration.
-          ENV_BACKUP="$(mktemp)"
+          # Preserve the server-side environment file across the Git reset.
+          ENV_BACKUP=""
           if [ -f .env ]; then
+            ENV_BACKUP="$(mktemp)"
             cp .env "$ENV_BACKUP"
-          else
-            rm -f "$ENV_BACKUP"
-            ENV_BACKUP=""
+            chmod 600 "$ENV_BACKUP"
           fi
 
-          restore_env() {
+          cleanup() {
             if [ -n "$ENV_BACKUP" ] && [ -f "$ENV_BACKUP" ]; then
               cp "$ENV_BACKUP" .env
+              chmod 600 .env
               rm -f "$ENV_BACKUP"
             fi
           }
-
-          trap restore_env EXIT
+          trap cleanup EXIT
 
           # Update application code.
           git fetch origin main
           git reset --hard origin/main
 
-          restore_env
+          # Restore the server-side environment before installing/building.
+          if [ -n "$ENV_BACKUP" ] && [ -f "$ENV_BACKUP" ]; then
+            cp "$ENV_BACKUP" .env
+            chmod 600 .env
+            rm -f "$ENV_BACKUP"
+            ENV_BACKUP=""
+          fi
           trap - EXIT
 
           # Install dependencies and build Next.js.
           npm ci
           npm run build
 
-          # Restart existing PM2 service.
-          pm2 restart hfs-web --update-env
+          # Ensure the expected PM2 application already exists.
+          if ! pm2 describe "$APP_NAME" >/dev/null 2>&1; then
+            echo "Deployment failed: PM2 process '$APP_NAME' does not exist."
+            exit 1
+          fi
 
-          # Verify application response.
+          # Restart the existing production service.
+          pm2 restart "$APP_NAME" --update-env
+
+          # Verify that the application responds successfully.
           for attempt in $(seq 1 15); do
-            if curl --fail --silent http://127.0.0.1:3001/ >/dev/null; then
-              echo "Deployment successful: Web is responding."
+            if curl --fail --silent --show-error "http://127.0.0.1:${APP_PORT}/" >/dev/null 2>&1; then
+              echo "Deployment successful: Web is responding on port ${APP_PORT}."
               exit 0
             fi
             sleep 2
           done
 
           echo "Deployment failed: Web health check failed."
-          pm2 logs hfs-web --lines 50 --nostream || true
+          pm2 logs "$APP_NAME" --lines 50 --nostream || true
           exit 1
 
           REMOTE
