@@ -30,12 +30,20 @@ export class ApiError extends Error {
   status: number;
   errors?: FieldError[];
   isNetwork?: boolean;
-  constructor(message: string, status = 0, errors?: FieldError[], isNetwork = false) {
+  code?: string;
+  constructor(
+    message: string,
+    status = 0,
+    errors?: FieldError[],
+    isNetwork = false,
+    code?: string,
+  ) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.errors = errors;
     this.isNetwork = isNetwork;
+    this.code = code;
   }
 }
 
@@ -193,6 +201,8 @@ async function doRequest<T>(
       payload?.message || `Request failed (${res.status})`,
       res.status,
       Array.isArray(payload?.errors) ? payload.errors : undefined,
+      false,
+      typeof payload?.code === 'string' ? payload.code : undefined,
     );
   }
 

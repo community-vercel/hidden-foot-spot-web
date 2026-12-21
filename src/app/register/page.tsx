@@ -6,13 +6,12 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Compass, Store, UserPlus } from 'lucide-react';
 import { apiRequest } from '@/lib/api';
 import { errorMessage } from '@/lib/format';
-import type { AppUser, Tokens } from '@/lib/types';
 import { useAuth, useI18n, useUi } from '@/components/providers';
 import { Button, Input, PageLoader } from '@/components/ui';
 
 function RegisterForm() {
   const { t, locale } = useI18n();
-  const { adoptAuth, isLoggedIn, isOwner, ready } = useAuth();
+  const { isLoggedIn, isOwner, ready } = useAuth();
   const { toast } = useUi();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -41,22 +40,25 @@ function RegisterForm() {
     setBusy(true);
     setError(null);
     try {
-      const res = await apiRequest<{ user: AppUser; tokens: Tokens }>('/auth/register', {
-        method: 'POST',
-        auth: false,
-        body: {
-          fullName: fullName.trim(),
-          email: email.trim(),
-          password,
-          role,
-          preferredLanguage: locale,
-          phone: phone.trim() || undefined,
+      const res = await apiRequest<{ email: string; requiresVerification: boolean }>(
+        '/auth/register',
+        {
+          method: 'POST',
+          auth: false,
+          body: {
+            fullName: fullName.trim(),
+            email: email.trim(),
+            password,
+            role,
+            preferredLanguage: locale,
+            phone: phone.trim() || undefined,
+          },
         },
-      });
-      adoptAuth(res.data);
-      toast('success', t('auth.createAccount'));
-      const createdRole = res.data.user?.role || role;
-      router.push(next || (createdRole === 'owner' ? '/owner' : '/'));
+      );
+      toast('success', res.message || t('auth.codeSent'));
+      const query = new URLSearchParams({ email: res.data?.email || email.trim() });
+      if (next) query.set('next', next);
+      router.push(`/verify-email?${query.toString()}`);
     } catch (err) {
       setError(errorMessage(err));
     } finally {

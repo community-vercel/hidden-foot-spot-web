@@ -12,6 +12,7 @@ export interface AppUser {
   status?: string;
   preferred_language?: string;
   avatar_url?: string | null;
+  email_verified_at?: string | null;
   created_at?: string | null;
 }
 

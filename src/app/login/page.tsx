@@ -4,7 +4,7 @@ import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { LogIn } from 'lucide-react';
-import { apiRequest } from '@/lib/api';
+import { ApiError, apiRequest } from '@/lib/api';
 import { errorMessage } from '@/lib/format';
 import type { AppUser, Tokens } from '@/lib/types';
 import { useAuth, useI18n, useUi } from '@/components/providers';
@@ -48,6 +48,12 @@ function LoginForm() {
       const role = res.data.user?.role;
       router.push(next || (role === 'owner' ? '/owner' : role === 'admin' ? '/profile' : '/'));
     } catch (err) {
+      if (err instanceof ApiError && err.code === 'EMAIL_NOT_VERIFIED') {
+        const query = new URLSearchParams({ email: email.trim() });
+        if (next) query.set('next', next);
+        router.push(`/verify-email?${query.toString()}`);
+        return;
+      }
       setError(errorMessage(err));
     } finally {
       setBusy(false);
@@ -85,14 +91,24 @@ function LoginForm() {
           placeholder="you@example.com"
           required
         />
-        <Input
-          label={t('auth.password')}
-          type="password"
-          autoComplete="current-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
+        <div>
+          <Input
+            label={t('auth.password')}
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+          <div className="mt-1.5 text-right">
+            <Link
+              href={`/forgot-password${next ? `?next=${encodeURIComponent(next)}` : ''}`}
+              className="text-xs font-extrabold text-coral hover:underline"
+            >
+              {t('auth.forgotPassword')}
+            </Link>
+          </div>
+        </div>
         <Button type="submit" size="lg" className="mt-1 w-full" loading={busy}>
           <LogIn className="h-4 w-4" /> {t('nav.signIn')}
         </Button>
