@@ -72,45 +72,42 @@ export function SiteHeader() {
 
   return (
     <>
-      <header className="sticky top-0 z-50 border-b border-line/80 bg-cream/90 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6 lg:px-8">
-          <Link href="/" className="flex min-w-0 items-center gap-2.5">
+      <header className="sticky top-0 z-50 border-b border-line bg-white/90 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4 sm:px-6 lg:px-8">
+          <Link href="/" className="flex min-w-0 shrink-0 items-center gap-2.5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo.png" alt="Hidden Food Spots" className="h-10 w-10 shrink-0 object-contain" />
-            <span className="truncate text-[15px] font-black leading-tight tracking-tight text-ink sm:text-base">
+            <img src="/logo.png" alt="Hidden Food Spots" className="h-9 w-9 shrink-0 object-contain" />
+            <span className="truncate text-[15px] font-semibold tracking-tight text-ink">
               {t('app.name')}
             </span>
           </Link>
 
-          <nav className="ml-4 hidden items-center gap-1 lg:flex">
-            {links.map((link) => {
-              const Icon = link.icon;
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className={`flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-bold transition ${
-                    isActive(link.href)
-                      ? 'bg-white text-coral shadow-sm'
-                      : 'text-ink/75 hover:bg-white/70 hover:text-ink'
-                  }`}
-                >
-                  <Icon className="h-4 w-4" />
-                  {link.label}
-                </Link>
-              );
-            })}
+          <nav className="hidden h-full items-center gap-1 lg:flex">
+            {links.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={`relative flex h-full items-center px-3 text-sm font-medium transition ${
+                  isActive(link.href) ? 'text-ink' : 'text-muted hover:text-ink'
+                }`}
+              >
+                {link.label}
+                {isActive(link.href) ? (
+                  <span className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-coral" />
+                ) : null}
+              </Link>
+            ))}
           </nav>
 
           <div className="ml-auto flex items-center gap-2">
             <button
               type="button"
               onClick={() => setLangOpen(true)}
-              className="flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-2 text-xs font-extrabold text-ink hover:bg-sand"
+              className="flex items-center gap-1 rounded-lg px-2.5 py-2 text-xs font-medium text-muted transition hover:bg-sand hover:text-ink"
               aria-label={t('common.language')}
             >
-              <span className="text-coral">{localeLabel}</span>
-              <ChevronDown className="h-3.5 w-3.5 text-muted" />
+              {localeLabel}
+              <ChevronDown className="h-3.5 w-3.5" />
             </button>
 
             {ready && isLoggedIn && user ? (
@@ -118,20 +115,20 @@ export function SiteHeader() {
                 <button
                   type="button"
                   onClick={() => setUserOpen((v) => !v)}
-                  className="flex items-center gap-2 rounded-full border border-line bg-white py-1 pl-1 pr-2.5 hover:bg-sand"
+                  className="flex items-center gap-2 rounded-lg border border-line py-1 pl-1 pr-2 transition hover:bg-cream"
                 >
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-sage text-sm font-black text-ink">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-md bg-ink text-xs font-medium text-white">
                     {(user.full_name || user.email || '?').slice(0, 1).toUpperCase()}
                   </span>
-                  <span className="hidden max-w-[110px] truncate text-xs font-bold text-ink sm:block">
+                  <span className="hidden max-w-[110px] truncate text-sm font-medium text-ink sm:block">
                     {user.full_name || user.email}
                   </span>
                   <ChevronDown className="h-3.5 w-3.5 text-muted" />
                 </button>
                 {userOpen ? (
-                  <div className="absolute right-0 mt-2 w-52 overflow-hidden rounded-2xl border border-line bg-white p-1.5 shadow-xl">
+                  <div className="absolute right-0 mt-2 w-52 overflow-hidden rounded-xl border border-line bg-white p-1.5 shadow-lg">
                     <div className="px-3 py-2">
-                      <p className="truncate text-sm font-extrabold text-ink">
+                      <p className="truncate text-sm font-medium text-ink">
                         {user.full_name || user.email}
                       </p>
                       <p className="truncate text-xs text-muted">{user.email}</p>
@@ -139,22 +136,22 @@ export function SiteHeader() {
                     <div className="my-1 h-px bg-line" />
                     <Link
                       href="/profile"
-                      className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-ink hover:bg-cream"
+                      className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-ink hover:bg-cream"
                     >
-                      <UserIcon className="h-4 w-4" /> {t('nav.profile')}
+                      <UserIcon className="h-4 w-4 text-muted" /> {t('nav.profile')}
                     </Link>
                     {isOwner ? (
                       <Link
                         href="/owner"
-                        className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-ink hover:bg-cream"
+                        className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-ink hover:bg-cream"
                       >
-                        <LayoutDashboard className="h-4 w-4" /> {t('nav.dashboard')}
+                        <LayoutDashboard className="h-4 w-4 text-muted" /> {t('nav.dashboard')}
                       </Link>
                     ) : null}
                     <button
                       type="button"
                       onClick={handleSignOut}
-                      className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-semibold text-coral hover:bg-cream"
+                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-coral hover:bg-cream"
                     >
                       <LogOut className="h-4 w-4" /> {t('nav.signOut')}
                     </button>
@@ -162,17 +159,25 @@ export function SiteHeader() {
                 ) : null}
               </div>
             ) : ready ? (
-              <Link
-                href="/login"
-                className="hidden items-center rounded-full bg-coral px-4 py-2 text-sm font-bold text-white shadow-sm hover:bg-coraldark sm:inline-flex"
-              >
-                {t('nav.signIn')}
-              </Link>
+              <div className="hidden items-center gap-1 sm:flex">
+                <Link
+                  href="/login"
+                  className="rounded-lg px-3 py-2 text-sm font-medium text-ink transition hover:bg-sand"
+                >
+                  {t('nav.signIn')}
+                </Link>
+                <Link
+                  href="/register"
+                  className="rounded-lg bg-ink px-4 py-2 text-sm font-medium text-white transition hover:bg-ink/90"
+                >
+                  {t('nav.signUp')}
+                </Link>
+              </div>
             ) : null}
 
             <button
               type="button"
-              className="rounded-full border border-line bg-white p-2 text-ink lg:hidden"
+              className="rounded-lg border border-line p-2 text-ink transition hover:bg-cream lg:hidden"
               onClick={() => setMenuOpen((v) => !v)}
               aria-label={t('common.menu')}
             >
@@ -182,7 +187,7 @@ export function SiteHeader() {
         </div>
 
         {menuOpen ? (
-          <div className="border-t border-line bg-cream px-4 pb-5 pt-3 lg:hidden">
+          <div className="border-t border-line bg-white px-4 pb-5 pt-3 lg:hidden">
             <div className="flex flex-col gap-1">
               {links.map((link) => {
                 const Icon = link.icon;
@@ -190,28 +195,36 @@ export function SiteHeader() {
                   <Link
                     key={link.href}
                     href={link.href}
-                    className={`flex items-center gap-2.5 rounded-2xl px-4 py-3 text-sm font-bold ${
-                      isActive(link.href) ? 'bg-sage text-ink' : 'text-ink hover:bg-white'
+                    className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium ${
+                      isActive(link.href) ? 'bg-sand text-ink' : 'text-ink hover:bg-cream'
                     }`}
                   >
-                    <Icon className="h-4 w-4 text-coral" />
+                    <Icon className="h-4 w-4 text-muted" />
                     {link.label}
                   </Link>
                 );
               })}
               {!isLoggedIn ? (
-                <Link
-                  href="/login"
-                  className="mt-2 flex items-center justify-center rounded-full bg-coral px-4 py-3 text-sm font-bold text-white"
-                >
-                  {t('nav.signIn')}
-                </Link>
+                <>
+                  <Link
+                    href="/login"
+                    className="mt-2 flex items-center justify-center rounded-lg border border-line px-4 py-2.5 text-sm font-medium text-ink"
+                  >
+                    {t('nav.signIn')}
+                  </Link>
+                  <Link
+                    href="/register"
+                    className="flex items-center justify-center rounded-lg bg-ink px-4 py-2.5 text-sm font-medium text-white"
+                  >
+                    {t('nav.signUp')}
+                  </Link>
+                </>
               ) : (
                 <Link
                   href="/profile"
-                  className="flex items-center gap-2.5 rounded-2xl px-4 py-3 text-sm font-bold text-ink hover:bg-white"
+                  className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-ink hover:bg-cream"
                 >
-                  <UserIcon className="h-4 w-4 text-coral" />
+                  <UserIcon className="h-4 w-4 text-muted" />
                   {t('nav.profile')}
                 </Link>
               )}
@@ -236,14 +249,14 @@ export function SiteHeader() {
                   await setLocale(lang.code);
                   setLangOpen(false);
                 }}
-                className={`flex items-center gap-3 rounded-2xl border px-4 py-3 text-left transition ${
-                  selected ? 'border-coral bg-sage' : 'border-line bg-white hover:bg-cream'
+                className={`flex items-center gap-3 rounded-lg border px-4 py-3 text-left transition ${
+                  selected ? 'border-ink bg-cream' : 'border-line bg-white hover:bg-cream'
                 }`}
               >
-                <span className="w-9 text-xs font-extrabold text-coral">
+                <span className="w-8 text-xs font-medium text-muted">
                   {lang.code.toUpperCase()}
                 </span>
-                <span className="flex-1 text-sm font-bold text-ink">
+                <span className="flex-1 text-sm font-medium text-ink">
                   {lang.native_name || lang.name}
                 </span>
                 {selected ? <Check className="h-4 w-4 text-coral" /> : null}
