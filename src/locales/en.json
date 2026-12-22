@@ -628,5 +628,14 @@
   "privacy.s9Body": "We may update this policy as the service changes. When we make important changes, we will update the date at the top of this page. Please review it from time to time.",
   "privacy.s10Title": "10. Contact",
   "privacy.s10Body": "If you have questions about this privacy policy or your personal data, contact us at info@hiddenfoodspots.com or through our contact page.",
-  "privacy.footer": "Contact us if you have any questions about this policy."
+  "privacy.footer": "Contact us if you have any questions about this policy.",
+  "mobileApp.eyebrow": "Mobile app",
+  "mobileApp.title": "Get the Hidden Food Spots app",
+  "mobileApp.body": "Find hidden spots, save favorites and book tables on your phone. The app is coming soon to iOS and Android.",
+  "mobileApp.iosSmall": "Download on the",
+  "mobileApp.iosStore": "App Store",
+  "mobileApp.iosLabel": "Download the app on the App Store",
+  "mobileApp.androidSmall": "Get it on",
+  "mobileApp.androidStore": "Google Play",
+  "mobileApp.androidLabel": "Get the app on Google Play"
 }

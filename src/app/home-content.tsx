@@ -17,6 +17,7 @@ import { errorMessage } from '@/lib/format';
 import type { HomeData } from '@/lib/types';
 import { useAuth, useI18n, useUi } from '@/components/providers';
 import { EventCard, FavoriteButton, RestaurantCard } from '@/components/cards';
+import { MobileAppDownload } from '@/components/mobile-app-download';
 import { Button, ErrorState, PageLoader, SmartImage } from '@/components/ui';
 
 export default function HomePage() {
@@ -463,6 +464,8 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <MobileAppDownload />
     </div>
   );
 }
