@@ -8,7 +8,7 @@ export function SiteFooter() {
   const { isOwner } = useAuth();
   return (
     <footer className="mt-20 border-t border-line bg-white">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr_1fr] lg:px-8">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr_1fr_1fr] lg:px-8">
         <div className="max-w-sm">
           <div className="flex items-center gap-2.5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -59,6 +59,21 @@ export function SiteFooter() {
               {t('auth.roleOwnerShort')}
             </Link>
           )}
+        </div>
+
+        <div className="flex flex-col gap-2.5 text-sm">
+          <p className="mb-1 text-xs font-medium uppercase tracking-[0.1em] text-muted">
+            Company
+          </p>
+          <Link href="/about" className="text-ink transition hover:text-coral">
+            About us
+          </Link>
+          <Link href="/contact" className="text-ink transition hover:text-coral">
+            Contact us
+          </Link>
+          <Link href="/privacy" className="text-ink transition hover:text-coral">
+            Privacy policy
+          </Link>
         </div>
       </div>
       <div className="border-t border-line">
