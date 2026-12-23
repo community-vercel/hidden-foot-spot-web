@@ -3,9 +3,9 @@
 import { Smartphone } from 'lucide-react';
 import { useI18n } from '@/components/providers';
 
-// Replace these with the real store links when the apps are published.
+// The Android app is distributed as a downloadable APK release.
 export const IOS_APP_URL = '#';
-export const ANDROID_APP_URL = '#';
+export const ANDROID_APP_URL = '/hidden_food_spots.apk';
 
 function AppleLogo({ className = 'h-7 w-7' }: { className?: string }) {
   return (
@@ -29,17 +29,20 @@ function StoreButton({
   small,
   store,
   label,
+  download,
 }: {
   href: string;
   icon: React.ReactNode;
   small: string;
   store: string;
   label: string;
+  download?: boolean;
 }) {
   return (
     <a
       href={href}
       aria-label={label}
+      download={download ? 'hidden_food_spots.apk' : undefined}
       className="inline-flex items-center gap-3 rounded-xl border border-line bg-white px-5 py-3 text-left text-ink transition hover:border-ink hover:bg-sand"
     >
       {icon}
@@ -85,6 +88,7 @@ export function MobileAppDownload({
             small={t('mobileApp.androidSmall')}
             store={t('mobileApp.androidStore')}
             label={t('mobileApp.androidLabel')}
+            download
           />
         </div>
       </div>

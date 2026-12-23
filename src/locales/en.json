@@ -635,7 +635,7 @@
   "mobileApp.iosSmall": "Download on the",
   "mobileApp.iosStore": "App Store",
   "mobileApp.iosLabel": "Download the app on the App Store",
-  "mobileApp.androidSmall": "Get it on",
-  "mobileApp.androidStore": "Google Play",
-  "mobileApp.androidLabel": "Get the app on Google Play"
+  "mobileApp.androidSmall": "Get APK",
+  "mobileApp.androidStore": "APK Release",
+  "mobileApp.androidLabel": "Download APK release"
 }
