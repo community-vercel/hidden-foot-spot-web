@@ -2,6 +2,8 @@
 
 import {
   useEffect,
+  useRef,
+  useState,
   type ButtonHTMLAttributes,
   type InputHTMLAttributes,
   type ReactNode,
@@ -14,8 +16,10 @@ import {
   ChevronRight,
   ImageOff,
   Loader2,
+  Upload,
   X,
 } from 'lucide-react';
+import { uploadImages } from '@/lib/api';
 import { resolveImage } from '@/lib/format';
 
 export const inputCls =
@@ -83,6 +87,106 @@ export function Input({ label, hint, id, className = '', ...rest }: InputProps) 
       ) : null}
       <input id={inputId} className={`${inputCls} ${className}`} {...rest} />
       {hint ? <p className="mt-1 text-xs text-muted">{hint}</p> : null}
+    </div>
+  );
+}
+
+interface ImageUploadProps {
+  label?: string;
+  hint?: string;
+  value?: string | null;
+  onChange: (url: string) => void;
+  upload?: (file: File) => Promise<string>;
+  previewClassName?: string;
+  disabled?: boolean;
+}
+
+export function ImageUpload({
+  label,
+  hint,
+  value,
+  onChange,
+  upload,
+  previewClassName = 'h-28 w-full',
+  disabled,
+}: ImageUploadProps) {
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const preview = resolveImage(value);
+
+  async function handleFile(file?: File | null) {
+    if (!file) return;
+    setError(null);
+    setUploading(true);
+    try {
+      let url: string;
+      if (upload) {
+        url = await upload(file);
+      } else {
+        const urls = await uploadImages([file]);
+        url = urls[0] || '';
+      }
+      if (!url) throw new Error('Upload failed. Try again.');
+      onChange(url);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Upload failed. Try again.');
+    } finally {
+      setUploading(false);
+      if (inputRef.current) inputRef.current.value = '';
+    }
+  }
+
+  return (
+    <div>
+      {label ? <span className={labelCls}>{label}</span> : null}
+      <div className="flex items-start gap-3">
+        <div className={`overflow-hidden rounded-2xl border border-line bg-cream ${previewClassName}`}>
+          {preview ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={preview} alt="" className="h-full w-full object-cover" />
+          ) : (
+            <span className="flex h-full w-full items-center justify-center text-xs text-muted">No image</span>
+          )}
+        </div>
+        <div className="flex flex-col gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            loading={uploading}
+            disabled={disabled}
+            onClick={() => inputRef.current?.click()}
+          >
+            {!uploading ? <Upload className="h-3.5 w-3.5" /> : null}
+            {uploading ? 'Uploading…' : preview ? 'Change photo' : 'Upload photo'}
+          </Button>
+          {preview ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="text-coral"
+              disabled={disabled || uploading}
+              onClick={() => {
+                setError(null);
+                onChange('');
+              }}
+            >
+              <X className="h-3.5 w-3.5" /> Remove
+            </Button>
+          ) : null}
+        </div>
+      </div>
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={(e) => void handleFile(e.target.files?.[0])}
+      />
+      {hint ? <p className="mt-1 text-xs text-muted">{hint}</p> : null}
+      {error ? <p className="mt-1 text-xs text-red-600">{error}</p> : null}
     </div>
   );
 }

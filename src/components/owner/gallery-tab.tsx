@@ -26,7 +26,6 @@ export function GalleryTab({ restaurantId }: { restaurantId: string }) {
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [file, setFile] = useState<File | null>(null);
-  const [url, setUrl] = useState('');
   const [caption, setCaption] = useState('');
   const [category, setCategory] = useState('atmosphere');
   const [busy, setBusy] = useState(false);
@@ -50,7 +49,6 @@ export function GalleryTab({ restaurantId }: { restaurantId: string }) {
 
   const openAdd = () => {
     setFile(null);
-    setUrl('');
     setCaption('');
     setCategory('atmosphere');
     setOpen(true);
@@ -58,20 +56,16 @@ export function GalleryTab({ restaurantId }: { restaurantId: string }) {
 
   const add = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!file && !url.trim()) {
-      toast('error', t('owner.imageUrl'));
+    if (!file) {
+      toast('error', t('owner.uploadPhoto'));
       return;
     }
     setBusy(true);
     try {
-      let finalUrl = url.trim();
-      if (file) {
-        const urls = await uploadImages([file]);
-        if (!urls[0]) throw new Error(t('errors.generic'));
-        finalUrl = urls[0];
-      }
+      const urls = await uploadImages([file]);
+      if (!urls[0]) throw new Error(t('errors.generic'));
       await apiPost(`/owner/restaurants/${restaurantId}/photos`, {
-        url: finalUrl,
+        url: urls[0],
         caption: caption.trim() || undefined,
         category,
       });
@@ -179,12 +173,6 @@ export function GalleryTab({ restaurantId }: { restaurantId: string }) {
               className="block w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink file:mr-3 file:rounded-full file:border-0 file:bg-coral file:px-4 file:py-1.5 file:text-xs file:font-bold file:text-white"
             />
           </div>
-          <Input
-            label={t('owner.addPhotoByUrl')}
-            placeholder="https://…"
-            value={url}
-            onChange={(e) => setUrl(e.target.value)}
-          />
           <Input
             label={t('owner.captionOptional')}
             value={caption}

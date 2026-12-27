@@ -263,11 +263,6 @@ export function RestaurantForm({
               className="hidden"
               onChange={(e) => uploadCover(e.target.files?.[0] || null)}
             />
-            <Input
-              placeholder={t('owner.coverUrl')}
-              value={form.coverImageUrl}
-              onChange={(e) => set('coverImageUrl')(e.target.value)}
-            />
           </div>
         </div>
       </div>

@@ -11,6 +11,7 @@ import {
   Button,
   EmptyState,
   ErrorState,
+  ImageUpload,
   Input,
   Modal,
   PageLoader,
@@ -242,10 +243,11 @@ export function EventsTab({ restaurantId }: { restaurantId: string }) {
               onChange={(e) => setEndTime(e.target.value)}
             />
           </div>
-          <Input
-            label={t('owner.coverUrl')}
+          <ImageUpload
+            label={t('owner.coverPhoto')}
             value={coverImageUrl}
-            onChange={(e) => setCoverImageUrl(e.target.value)}
+            onChange={setCoverImageUrl}
+            previewClassName="h-32 w-full sm:w-56"
           />
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={() => setCreateOpen(false)}>
