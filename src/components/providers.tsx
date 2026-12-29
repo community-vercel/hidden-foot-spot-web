@@ -191,11 +191,12 @@ export function Providers({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    let cancelled = false;
     const stored = window.localStorage.getItem(LOCALE_KEY);
     if (stored) {
       setLocaleState(stored);
     } else {
-      // No manual choice yet: follow the browser language.
+      // No manual choice yet: follow the browser language first.
       const supported = ['en', 'vi', 'th', 'km', 'lo', 'zh', 'es', 'nl', 'de', 'pt', 'fr'];
       const list = window.navigator.languages?.length
         ? window.navigator.languages
@@ -204,13 +205,44 @@ export function Providers({ children }: { children: ReactNode }) {
         .map((l) => l.toLowerCase().split('-')[0])
         .find((code) => supported.includes(code));
       if (match) setLocaleState(match);
+
+      // Then prefer the language of the user's location (for example a user
+      // in Portugal gets Portuguese even with an English browser).
+      if (window.navigator.geolocation) {
+        window.navigator.geolocation.getCurrentPosition(
+          async (position) => {
+            try {
+              const data = await apiGet<{ language?: string | null }>('/languages/detect', {
+                lat: position.coords.latitude.toFixed(4),
+                lng: position.coords.longitude.toFixed(4),
+              });
+              const located = (data?.language || '').toLowerCase();
+              if (
+                !cancelled &&
+                located &&
+                supported.includes(located) &&
+                !window.localStorage.getItem(LOCALE_KEY)
+              ) {
+                setLocaleState(located);
+              }
+            } catch {
+              // Keep the browser language when the lookup fails.
+            }
+          },
+          () => undefined,
+          { timeout: 8000, maximumAge: 600000 },
+        );
+      }
     }
     const onLocale = () => {
       const updated = window.localStorage.getItem(LOCALE_KEY);
       if (updated) setLocaleState(updated);
     };
     window.addEventListener('hfs-locale-changed', onLocale);
-    return () => window.removeEventListener('hfs-locale-changed', onLocale);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('hfs-locale-changed', onLocale);
+    };
   }, []);
 
   useEffect(() => {
