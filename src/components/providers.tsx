@@ -192,7 +192,19 @@ export function Providers({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const stored = window.localStorage.getItem(LOCALE_KEY);
-    if (stored) setLocaleState(stored);
+    if (stored) {
+      setLocaleState(stored);
+    } else {
+      // No manual choice yet: follow the browser language.
+      const supported = ['en', 'vi', 'th', 'km', 'lo', 'zh', 'es', 'nl', 'de', 'pt', 'fr'];
+      const list = window.navigator.languages?.length
+        ? window.navigator.languages
+        : [window.navigator.language];
+      const match = list
+        .map((l) => l.toLowerCase().split('-')[0])
+        .find((code) => supported.includes(code));
+      if (match) setLocaleState(match);
+    }
     const onLocale = () => {
       const updated = window.localStorage.getItem(LOCALE_KEY);
       if (updated) setLocaleState(updated);
