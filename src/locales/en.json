@@ -509,7 +509,7 @@
   "auth.signInLink": "Sign in",
   "auth.continueWithGoogle": "Continue with Google",
   "auth.googleSignupTitle": "One last step",
-  "auth.googleSignupSubtitle": "Your Google name and email were added. Enter your phone number to finish signup.",
+  "auth.googleSignupSubtitle": "Your Google name and email were added. Enter your phone number and choose your role to finish signup.",
   "auth.googlePhoneRequired": "Enter your phone number to finish signup.",
   "auth.googleComplete": "Complete signup",
   "auth.roleCustomerShort": "Food lover",

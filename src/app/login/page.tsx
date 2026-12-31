@@ -3,23 +3,25 @@
 import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { LogIn } from 'lucide-react';
-import { ApiError, apiRequest, getStoredAuth } from '@/lib/api';
+import { Compass, LogIn, Store } from 'lucide-react';
+import { ApiError, apiRequest } from '@/lib/api';
 import { errorMessage } from '@/lib/format';
 import type { AppUser, Tokens } from '@/lib/types';
 import { useAuth, useI18n, useUi } from '@/components/providers';
 import { Button, Input, PageLoader } from '@/components/ui';
 import { GoogleSignInButton } from '@/components/google-sign-in';
 
-interface PhoneStep {
+interface SignupStep {
+  idToken: string;
   name: string;
   email: string;
   phone: string;
+  role: 'customer' | 'owner';
 }
 
 function LoginForm() {
   const { t, locale } = useI18n();
-  const { adoptAuth, refreshUser, isLoggedIn, isOwner, ready } = useAuth();
+  const { adoptAuth, isLoggedIn, isOwner, ready } = useAuth();
   const { toast } = useUi();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -29,8 +31,8 @@ function LoginForm() {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [phoneStep, setPhoneStep] = useState<PhoneStep | null>(null);
-  const [phoneBusy, setPhoneBusy] = useState(false);
+  const [signupStep, setSignupStep] = useState<SignupStep | null>(null);
+  const [signupBusy, setSignupBusy] = useState(false);
 
   useEffect(() => {
     if (ready && isLoggedIn) {
@@ -78,22 +80,27 @@ function LoginForm() {
     setError(null);
     try {
       const res = await apiRequest<{
-        user: AppUser;
-        tokens: Tokens;
-        requiresPhone: boolean;
+        user?: AppUser;
+        tokens?: Tokens;
+        requiresSignup?: boolean;
+        profile?: { fullName?: string; email?: string };
       }>('/auth/google', {
         method: 'POST',
         body: { idToken, preferredLanguage: locale },
         auth: false,
       });
-      adoptAuth(res.data);
-      if (res.data.requiresPhone) {
-        setPhoneStep({
-          name: res.data.user?.full_name || '',
-          email: res.data.user?.email || '',
+      if (res.data.requiresSignup) {
+        setSignupStep({
+          idToken,
+          name: res.data.profile?.fullName || '',
+          email: res.data.profile?.email || '',
           phone: '',
+          role: 'customer',
         });
         return;
+      }
+      if (res.data.user && res.data.tokens) {
+        adoptAuth({ user: res.data.user, tokens: res.data.tokens });
       }
       toast('success', res.message || t('auth.signInTitle'));
       routeByRole(res.data.user?.role);
@@ -104,31 +111,33 @@ function LoginForm() {
     }
   };
 
-  const completePhone = async (e: React.FormEvent) => {
+  const completeSignup = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!phoneStep || phoneStep.phone.trim().length < 5) {
+    if (!signupStep) return;
+    if (signupStep.phone.trim().length < 5) {
       setError(t('auth.googlePhoneRequired'));
       return;
     }
-    setPhoneBusy(true);
+    setSignupBusy(true);
     setError(null);
     try {
-      const res = await apiRequest<{ user: AppUser }>('/auth/me', {
-        method: 'PATCH',
-        body: { phone: phoneStep.phone.trim() },
+      const res = await apiRequest<{ user: AppUser; tokens: Tokens }>('/auth/google/complete', {
+        method: 'POST',
+        auth: false,
+        body: {
+          idToken: signupStep.idToken,
+          phone: signupStep.phone.trim(),
+          role: signupStep.role,
+          preferredLanguage: locale,
+        },
       });
-      const stored = getStoredAuth();
-      if (stored && res.data?.user) {
-        adoptAuth({ user: res.data.user, tokens: stored.tokens });
-      } else {
-        await refreshUser();
-      }
+      adoptAuth(res.data);
       toast('success', t('auth.createAccount'));
-      routeByRole(res.data?.user?.role);
+      routeByRole(res.data.user?.role);
     } catch (err) {
       setError(errorMessage(err));
     } finally {
-      setPhoneBusy(false);
+      setSignupBusy(false);
     }
   };
 
@@ -140,16 +149,16 @@ function LoginForm() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/logo.png" alt="" className="mx-auto h-24 w-24 object-contain" />
         <h1 className="mt-4 text-3xl font-black tracking-tight text-ink">
-          {phoneStep ? t('auth.googleSignupTitle') : t('auth.signInTitle')}
+          {signupStep ? t('auth.googleSignupTitle') : t('auth.signInTitle')}
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-muted">
-          {phoneStep ? t('auth.googleSignupSubtitle') : t('auth.welcomeSubtitle')}
+          {signupStep ? t('auth.googleSignupSubtitle') : t('auth.welcomeSubtitle')}
         </p>
       </div>
 
-      {phoneStep ? (
+      {signupStep ? (
         <form
-          onSubmit={completePhone}
+          onSubmit={completeSignup}
           className="mt-7 grid gap-4 rounded-3xl border border-line bg-white p-5 shadow-sm sm:p-6"
         >
           {error ? (
@@ -157,74 +166,105 @@ function LoginForm() {
               {error}
             </p>
           ) : null}
-          <Input label={t('auth.fullName')} value={phoneStep.name} readOnly />
-          <Input label={t('auth.email')} type="email" value={phoneStep.email} readOnly />
+          <Input label={t('auth.fullName')} value={signupStep.name} readOnly />
+          <Input label={t('auth.email')} type="email" value={signupStep.email} readOnly />
           <Input
             label={t('auth.phone')}
             type="tel"
             autoComplete="tel"
-            value={phoneStep.phone}
-            onChange={(e) => setPhoneStep({ ...phoneStep, phone: e.target.value })}
+            value={signupStep.phone}
+            onChange={(e) => setSignupStep({ ...signupStep, phone: e.target.value })}
             required
           />
-          <Button type="submit" size="lg" className="mt-1 w-full" loading={phoneBusy}>
+          <div>
+            <p className="mb-2 text-sm font-semibold text-ink">{t('auth.iAm')}</p>
+            <div className="grid grid-cols-2 gap-3">
+              {(
+                [
+                  { value: 'customer', label: t('auth.roleCustomerShort'), Icon: Compass },
+                  { value: 'owner', label: t('auth.roleOwnerShort'), Icon: Store },
+                ] as const
+              ).map(({ value, label, Icon }) => {
+                const selected = signupStep.role === value;
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() => setSignupStep({ ...signupStep, role: value })}
+                    className={`flex flex-col items-center gap-1.5 rounded-2xl border px-3 py-3.5 text-center text-xs font-extrabold transition ${
+                      selected
+                        ? 'border-coral bg-sage text-ink'
+                        : 'border-line bg-white text-muted hover:bg-cream'
+                    }`}
+                  >
+                    <Icon className={`h-5 w-5 ${selected ? 'text-coral' : 'text-muted'}`} />
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <Button type="submit" size="lg" className="mt-1 w-full" loading={signupBusy}>
             {t('auth.googleComplete')}
           </Button>
         </form>
       ) : (
-      <>
-      <form
-        onSubmit={submit}
-        className="mt-7 grid gap-4 rounded-3xl border border-line bg-white p-5 shadow-sm sm:p-6"
-      >
-        {error ? (
-          <p className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-semibold text-red-800">
-            {error}
-          </p>
-        ) : null}
-        <GoogleSignInButton onCredential={continueWithGoogle} disabled={busy} />
-        <Input
-          label={t('auth.email')}
-          type="email"
-          autoComplete="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="you@example.com"
-          required
-        />
-        <div>
-          <Input
-            label={t('auth.password')}
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-          <div className="mt-1.5 text-right">
-            <Link
-              href={`/forgot-password${next ? `?next=${encodeURIComponent(next)}` : ''}`}
-              className="text-xs font-extrabold text-coral hover:underline"
-            >
-              {t('auth.forgotPassword')}
-            </Link>
-          </div>
-        </div>
-        <Button type="submit" size="lg" className="mt-1 w-full" loading={busy}>
-          <LogIn className="h-4 w-4" /> {t('nav.signIn')}
-        </Button>
-      </form>
+        <>
+          <form
+            onSubmit={submit}
+            className="mt-7 grid gap-4 rounded-3xl border border-line bg-white p-5 shadow-sm sm:p-6"
+          >
+            {error ? (
+              <p className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-semibold text-red-800">
+                {error}
+              </p>
+            ) : null}
+            <Input
+              label={t('auth.email')}
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+              required
+            />
+            <div>
+              <Input
+                label={t('auth.password')}
+                type="password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+              <div className="mt-1.5 text-right">
+                <Link
+                  href={`/forgot-password${next ? `?next=${encodeURIComponent(next)}` : ''}`}
+                  className="text-xs font-extrabold text-coral hover:underline"
+                >
+                  {t('auth.forgotPassword')}
+                </Link>
+              </div>
+            </div>
+            <Button type="submit" size="lg" className="mt-1 w-full" loading={busy}>
+              <LogIn className="h-4 w-4" /> {t('nav.signIn')}
+            </Button>
+          </form>
 
-      <p className="mt-5 text-center text-sm text-muted">
-        {t('auth.noAccountPrompt')}{' '}
-        <Link
-          href={`/register${next ? `?next=${encodeURIComponent(next)}` : ''}`}
-          className="font-extrabold text-coral hover:underline"
-        >
-          {t('auth.signUpLink')}
-        </Link>
-      </p>
-      </>
+          <div className="mt-4">
+            <GoogleSignInButton onCredential={continueWithGoogle} disabled={busy} />
+          </div>
+
+          <p className="mt-5 text-center text-sm text-muted">
+            {t('auth.noAccountPrompt')}{' '}
+            <Link
+              href={`/register${next ? `?next=${encodeURIComponent(next)}` : ''}`}
+              className="font-extrabold text-coral hover:underline"
+            >
+              {t('auth.signUpLink')}
+            </Link>
+          </p>
+        </>
       )}
     </div>
   );
