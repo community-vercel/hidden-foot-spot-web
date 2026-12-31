@@ -144,7 +144,7 @@ function LoginForm() {
   if (!ready) return <PageLoader />;
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-b from-cream via-white to-white px-4 py-8 sm:px-6">
+    <div className="relative flex min-h-[100dvh] items-center justify-center overflow-y-auto overflow-x-hidden bg-gradient-to-b from-cream via-white to-white px-4 py-4 sm:px-6 sm:py-6">
       <div
         aria-hidden
         className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-coral/10 blur-3xl"
@@ -155,14 +155,14 @@ function LoginForm() {
       />
       <div className="relative w-full max-w-md">
       <div className="text-center">
-        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl border border-line bg-white p-3 shadow-lg shadow-ink/5">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-line bg-white p-2 shadow-lg shadow-ink/5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo.png" alt="" className="h-full w-full object-contain" />
         </div>
-        <h1 className="mt-4 text-3xl font-black tracking-tight text-ink">
+        <h1 className="mt-2 text-2xl font-black tracking-tight text-ink">
           {signupStep ? t('auth.googleSignupTitle') : t('auth.signInTitle')}
         </h1>
-        <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-muted">
+        <p className="mx-auto mt-1 max-w-xs text-[13px] leading-snug text-muted">
           {signupStep ? t('auth.googleSignupSubtitle') : t('auth.welcomeSubtitle')}
         </p>
       </div>
@@ -170,7 +170,7 @@ function LoginForm() {
       {signupStep ? (
         <form
           onSubmit={completeSignup}
-          className="mt-6 grid gap-4 rounded-3xl border border-line bg-white p-5 shadow-xl shadow-ink/5 sm:p-6"
+          className="mt-3 grid gap-2.5 rounded-2xl border border-line bg-white p-4 shadow-xl shadow-ink/5"
         >
           {error ? (
             <p className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-semibold text-red-800">
@@ -188,8 +188,8 @@ function LoginForm() {
             required
           />
           <div>
-            <p className="mb-2 text-sm font-semibold text-ink">{t('auth.iAm')}</p>
-            <div className="grid grid-cols-2 gap-3">
+            <p className="mb-1.5 text-xs font-semibold text-ink">{t('auth.iAm')}</p>
+            <div className="grid grid-cols-2 gap-2">
               {(
                 [
                   { value: 'customer', label: t('auth.roleCustomerShort'), Icon: Compass },
@@ -202,20 +202,20 @@ function LoginForm() {
                     key={value}
                     type="button"
                     onClick={() => setSignupStep({ ...signupStep, role: value })}
-                    className={`flex flex-col items-center gap-1.5 rounded-2xl border px-3 py-3.5 text-center text-xs font-extrabold transition ${
+                    className={`flex items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2 text-center text-xs font-extrabold transition ${
                       selected
                         ? 'border-coral bg-sage text-ink'
                         : 'border-line bg-white text-muted hover:bg-cream'
                     }`}
                   >
-                    <Icon className={`h-5 w-5 ${selected ? 'text-coral' : 'text-muted'}`} />
+                    <Icon className={`h-4 w-4 shrink-0 ${selected ? 'text-coral' : 'text-muted'}`} />
                     {label}
                   </button>
                 );
               })}
             </div>
           </div>
-          <Button type="submit" size="lg" className="mt-1 w-full" loading={signupBusy}>
+          <Button type="submit" size="md" className="mt-0.5 w-full" loading={signupBusy}>
             {t('auth.googleComplete')}
           </Button>
         </form>
@@ -223,7 +223,7 @@ function LoginForm() {
         <>
           <form
             onSubmit={submit}
-            className="mt-6 grid gap-4 rounded-3xl border border-line bg-white p-5 shadow-xl shadow-ink/5 sm:p-6"
+            className="mt-3 grid gap-2.5 rounded-2xl border border-line bg-white p-4 shadow-xl shadow-ink/5"
           >
             {error ? (
               <p className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-semibold text-red-800">
@@ -257,16 +257,16 @@ function LoginForm() {
                 </Link>
               </div>
             </div>
-            <Button type="submit" size="lg" className="mt-1 w-full" loading={busy}>
+            <Button type="submit" size="md" className="mt-0.5 w-full" loading={busy}>
               <LogIn className="h-4 w-4" /> {t('nav.signIn')}
             </Button>
           </form>
 
-          <div className="mt-4">
+          <div className="mt-3">
             <GoogleSignInButton onCredential={continueWithGoogle} disabled={busy} />
           </div>
 
-          <p className="mt-5 text-center text-sm text-muted">
+          <p className="mt-3 text-center text-[13px] text-muted">
             {t('auth.noAccountPrompt')}{' '}
             <Link
               href={`/register${next ? `?next=${encodeURIComponent(next)}` : ''}`}
