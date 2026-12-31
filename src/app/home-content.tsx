@@ -115,8 +115,8 @@ export default function HomePage() {
     <div>
       {/* Hero */}
       <section className="border-b border-line bg-white">
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-12 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:px-8 lg:py-20">
-          <div>
+        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 py-12 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:px-8 lg:py-20">
+          <div className="min-w-0">
             <p className="flex items-center gap-2 text-sm font-medium text-coral">
               <span className="h-1.5 w-1.5 rounded-full bg-coral" />
               {t('home.eyebrow')}
@@ -129,7 +129,7 @@ export default function HomePage() {
             </p>
 
             <form
-              className="mt-8 flex items-center gap-2.5 rounded-2xl border-2 border-ink/15 bg-white p-2 pl-5 shadow-[0_12px_32px_-14px_rgba(28,25,23,0.3)] transition focus-within:border-coral focus-within:shadow-[0_14px_36px_-12px_rgba(211,82,59,0.4)] sm:gap-3"
+              className="mt-8 flex min-w-0 items-center gap-2 rounded-2xl border-2 border-ink/15 bg-white p-1.5 pl-3.5 shadow-[0_12px_32px_-14px_rgba(28,25,23,0.3)] transition focus-within:border-coral focus-within:shadow-[0_14px_36px_-12px_rgba(211,82,59,0.4)] sm:gap-3 sm:p-2 sm:pl-5"
               onSubmit={(e) => {
                 e.preventDefault();
                 search();
@@ -141,11 +141,11 @@ export default function HomePage() {
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={t('home.searchHint')}
                 aria-label={t('home.searchHint')}
-                className="min-w-0 flex-1 bg-transparent py-3 text-base text-ink outline-none placeholder:text-muted/70"
+                className="w-0 min-w-0 flex-1 bg-transparent py-2.5 text-sm text-ink outline-none placeholder:text-muted/70 sm:py-3 sm:text-base"
               />
               <button
                 type="submit"
-                className="shrink-0 rounded-xl bg-coral px-5 py-3 text-base font-medium text-white shadow-sm transition hover:bg-coraldark sm:px-7"
+                className="shrink-0 rounded-xl bg-coral px-4 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-coraldark sm:px-7 sm:py-3 sm:text-base"
               >
                 {t('home.findFood')}
               </button>
@@ -179,7 +179,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="relative">
+          <div className="relative min-w-0">
             {heroCovers.length >= 3 ? (
               <div className="grid grid-cols-2 gap-3">
                 <div className="relative col-span-2 aspect-[16/10] overflow-hidden rounded-2xl bg-sand">

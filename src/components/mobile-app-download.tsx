@@ -269,8 +269,8 @@ export function MobileAppDownload({
         <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-coral/35 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-28 right-40 h-64 w-64 rounded-full bg-sage/20 blur-3xl" />
 
-        <div className="relative grid items-center gap-10 lg:grid-cols-[1.05fr_1fr] lg:gap-6">
-          <div className="max-w-xl text-center lg:text-left">
+        <div className="relative grid grid-cols-1 items-center gap-10 lg:grid-cols-[1.05fr_1fr] lg:gap-6">
+          <div className="mx-auto max-w-xl min-w-0 text-center lg:mx-0 lg:text-left">
             <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium uppercase tracking-[0.12em] text-[#ff9b86]">
               <Smartphone className="h-4 w-4" /> {t('mobileApp.eyebrow')}
             </p>
@@ -281,7 +281,7 @@ export function MobileAppDownload({
               {t('mobileApp.body')}
             </p>
 
-            <div className="mt-5 grid grid-cols-2 gap-2.5 sm:gap-3">
+            <div className="mt-5 hidden grid-cols-2 gap-2.5 sm:grid sm:gap-3">
               {features.map((f) => (
                 <div
                   key={f.label}
@@ -314,8 +314,8 @@ export function MobileAppDownload({
             </div>
           </div>
 
-          {/* Phone mockups */}
-          <div className="relative mx-auto flex w-full max-w-md items-end justify-center pb-1">
+          {/* Phone mockups (hidden on phones to keep the download buttons simple) */}
+          <div className="relative mx-auto hidden w-full max-w-md items-end justify-center pb-1 sm:flex">
             <PhoneFrame className="hidden h-[340px] w-[160px] -rotate-6 translate-y-5 sm:block">
               <DetailScreen />
             </PhoneFrame>
