@@ -151,14 +151,25 @@ function RegisterForm() {
   if (!ready) return <PageLoader />;
 
   return (
-    <div className="mx-auto flex max-w-md flex-col px-4 py-12 sm:px-6">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-b from-cream via-white to-white px-4 py-8 sm:px-6">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-coral/10 blur-3xl"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -right-24 top-1/3 h-80 w-80 rounded-full bg-sage blur-3xl"
+      />
+      <div className="relative w-full max-w-md">
       <div className="text-center">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo.png" alt="" className="mx-auto h-24 w-24 object-contain" />
+        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl border border-line bg-white p-3 shadow-lg shadow-ink/5">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.png" alt="" className="h-full w-full object-contain" />
+        </div>
         <h1 className="mt-4 text-3xl font-black tracking-tight text-ink">
           {signupStep ? t('auth.googleSignupTitle') : t('auth.joinTitle')}
         </h1>
-        <p className="mt-2 text-sm leading-relaxed text-muted">
+        <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-muted">
           {signupStep ? t('auth.googleSignupSubtitle') : t('auth.signUpSubtitle')}
         </p>
       </div>
@@ -166,7 +177,7 @@ function RegisterForm() {
       {signupStep ? (
         <form
           onSubmit={completeSignup}
-          className="mt-7 grid gap-4 rounded-3xl border border-line bg-white p-5 shadow-sm sm:p-6"
+          className="mt-6 grid gap-4 rounded-3xl border border-line bg-white p-5 shadow-xl shadow-ink/5 sm:p-6"
         >
           {error ? (
             <p className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-semibold text-red-800">
@@ -219,7 +230,7 @@ function RegisterForm() {
         <>
           <form
             onSubmit={submit}
-            className="mt-7 grid gap-4 rounded-3xl border border-line bg-white p-5 shadow-sm sm:p-6"
+            className="mt-6 grid gap-4 rounded-3xl border border-line bg-white p-5 shadow-xl shadow-ink/5 sm:p-6"
           >
             {error ? (
               <p className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-semibold text-red-800">
@@ -307,6 +318,7 @@ function RegisterForm() {
           </p>
         </>
       )}
+      </div>
     </div>
   );
 }
