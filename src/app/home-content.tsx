@@ -129,22 +129,23 @@ export default function HomePage() {
             </p>
 
             <form
-              className="mt-8 flex items-center gap-2 rounded-xl border border-line bg-white p-1.5 pl-4 shadow-[0_1px_2px_rgba(28,25,23,0.04)] transition focus-within:border-ink/40"
+              className="mt-8 flex items-center gap-2.5 rounded-2xl border-2 border-ink/15 bg-white p-2 pl-5 shadow-[0_12px_32px_-14px_rgba(28,25,23,0.3)] transition focus-within:border-coral focus-within:shadow-[0_14px_36px_-12px_rgba(211,82,59,0.4)] sm:gap-3"
               onSubmit={(e) => {
                 e.preventDefault();
                 search();
               }}
             >
-              <Search className="h-5 w-5 shrink-0 text-muted" />
+              <Search className="h-6 w-6 shrink-0 text-coral" />
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={t('home.searchHint')}
-                className="min-w-0 flex-1 bg-transparent py-2 text-sm text-ink outline-none placeholder:text-muted/70"
+                aria-label={t('home.searchHint')}
+                className="min-w-0 flex-1 bg-transparent py-3 text-base text-ink outline-none placeholder:text-muted/70"
               />
               <button
                 type="submit"
-                className="shrink-0 rounded-lg bg-coral px-5 py-2.5 text-sm font-medium text-white transition hover:bg-coraldark"
+                className="shrink-0 rounded-xl bg-coral px-5 py-3 text-base font-medium text-white shadow-sm transition hover:bg-coraldark sm:px-7"
               >
                 {t('home.findFood')}
               </button>
