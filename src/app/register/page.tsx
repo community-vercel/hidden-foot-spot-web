@@ -4,14 +4,22 @@ import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Compass, Store, UserPlus } from 'lucide-react';
-import { apiRequest } from '@/lib/api';
+import { apiRequest, getStoredAuth } from '@/lib/api';
 import { errorMessage } from '@/lib/format';
+import type { AppUser, Tokens } from '@/lib/types';
 import { useAuth, useI18n, useUi } from '@/components/providers';
 import { Button, Input, PageLoader } from '@/components/ui';
+import { GoogleSignInButton } from '@/components/google-sign-in';
+
+interface PhoneStep {
+  name: string;
+  email: string;
+  phone: string;
+}
 
 function RegisterForm() {
   const { t, locale } = useI18n();
-  const { isLoggedIn, isOwner, ready } = useAuth();
+  const { adoptAuth, refreshUser, isLoggedIn, isOwner, ready } = useAuth();
   const { toast } = useUi();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -24,6 +32,8 @@ function RegisterForm() {
   const [role, setRole] = useState<'customer' | 'owner'>('customer');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [phoneStep, setPhoneStep] = useState<PhoneStep | null>(null);
+  const [phoneBusy, setPhoneBusy] = useState(false);
 
   useEffect(() => {
     if (ready && isLoggedIn) {
@@ -66,6 +76,67 @@ function RegisterForm() {
     }
   };
 
+  const continueWithGoogle = async (idToken: string) => {
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await apiRequest<{
+        user: AppUser;
+        tokens: Tokens;
+        requiresPhone: boolean;
+      }>('/auth/google', {
+        method: 'POST',
+        body: { idToken, role, preferredLanguage: locale },
+        auth: false,
+      });
+      adoptAuth(res.data);
+      if (res.data.requiresPhone) {
+        setPhoneStep({
+          name: res.data.user?.full_name || '',
+          email: res.data.user?.email || '',
+          phone: '',
+        });
+        return;
+      }
+      toast('success', res.message || t('auth.signInTitle'));
+      const userRole = res.data.user?.role;
+      router.push(next || (userRole === 'owner' ? '/owner' : '/'));
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const completePhone = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!phoneStep || phoneStep.phone.trim().length < 5) {
+      setError(t('auth.googlePhoneRequired'));
+      return;
+    }
+    setPhoneBusy(true);
+    setError(null);
+    try {
+      const res = await apiRequest<{ user: AppUser }>('/auth/me', {
+        method: 'PATCH',
+        body: { phone: phoneStep.phone.trim() },
+      });
+      const stored = getStoredAuth();
+      if (stored && res.data?.user) {
+        adoptAuth({ user: res.data.user, tokens: stored.tokens });
+      } else {
+        await refreshUser();
+      }
+      toast('success', t('auth.createAccount'));
+      const userRole = res.data?.user?.role;
+      router.push(next || (userRole === 'owner' ? '/owner' : '/'));
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setPhoneBusy(false);
+    }
+  };
+
   if (!ready) return <PageLoader />;
 
   return (
@@ -74,11 +145,39 @@ function RegisterForm() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/logo.png" alt="" className="mx-auto h-24 w-24 object-contain" />
         <h1 className="mt-4 text-3xl font-black tracking-tight text-ink">
-          {t('auth.joinTitle')}
+          {phoneStep ? t('auth.googleSignupTitle') : t('auth.joinTitle')}
         </h1>
-        <p className="mt-2 text-sm leading-relaxed text-muted">{t('auth.signUpSubtitle')}</p>
+        <p className="mt-2 text-sm leading-relaxed text-muted">
+          {phoneStep ? t('auth.googleSignupSubtitle') : t('auth.signUpSubtitle')}
+        </p>
       </div>
 
+      {phoneStep ? (
+        <form
+          onSubmit={completePhone}
+          className="mt-7 grid gap-4 rounded-3xl border border-line bg-white p-5 shadow-sm sm:p-6"
+        >
+          {error ? (
+            <p className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-semibold text-red-800">
+              {error}
+            </p>
+          ) : null}
+          <Input label={t('auth.fullName')} value={phoneStep.name} readOnly />
+          <Input label={t('auth.email')} type="email" value={phoneStep.email} readOnly />
+          <Input
+            label={t('auth.phone')}
+            type="tel"
+            autoComplete="tel"
+            value={phoneStep.phone}
+            onChange={(e) => setPhoneStep({ ...phoneStep, phone: e.target.value })}
+            required
+          />
+          <Button type="submit" size="lg" className="mt-1 w-full" loading={phoneBusy}>
+            {t('auth.googleComplete')}
+          </Button>
+        </form>
+      ) : (
+      <>
       <form
         onSubmit={submit}
         className="mt-7 grid gap-4 rounded-3xl border border-line bg-white p-5 shadow-sm sm:p-6"
@@ -88,6 +187,7 @@ function RegisterForm() {
             {error}
           </p>
         ) : null}
+        <GoogleSignInButton onCredential={continueWithGoogle} disabled={busy} />
         <Input
           label={t('auth.fullName')}
           autoComplete="name"
@@ -163,6 +263,8 @@ function RegisterForm() {
           {t('auth.signInLink')}
         </Link>
       </p>
+      </>
+      )}
     </div>
   );
 }
