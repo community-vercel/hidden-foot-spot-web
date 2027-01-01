@@ -391,6 +391,28 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Events */}
+      {events.length ? (
+        <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">
+          <div className="mb-7 flex items-end justify-between gap-4">
+            <h2 className="text-2xl font-semibold text-ink sm:text-3xl">
+              {t('event.upcoming')}
+            </h2>
+            <Link
+              href="/events"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-line bg-white px-4 py-2 text-sm font-medium text-ink transition hover:bg-sand"
+            >
+              {t('common.viewAll')} <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {events.slice(0, 6).map((e) => (
+              <EventCard key={e.id} event={e} />
+            ))}
+          </div>
+        </section>
+      ) : null}
+
       {/* Steps */}
       <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">
         <div className="mb-7">
@@ -415,28 +437,6 @@ export default function HomePage() {
           ))}
         </div>
       </section>
-
-      {/* Events */}
-      {events.length ? (
-        <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">
-          <div className="mb-7 flex items-end justify-between gap-4">
-            <h2 className="text-2xl font-semibold text-ink sm:text-3xl">
-              {t('event.upcoming')}
-            </h2>
-            <Link
-              href="/events"
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-line bg-white px-4 py-2 text-sm font-medium text-ink transition hover:bg-sand"
-            >
-              {t('common.viewAll')} <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {events.slice(0, 6).map((e) => (
-              <EventCard key={e.id} event={e} />
-            ))}
-          </div>
-        </section>
-      ) : null}
 
       {/* CTA */}
       <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">
