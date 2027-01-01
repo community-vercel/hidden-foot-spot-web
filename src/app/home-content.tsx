@@ -293,24 +293,24 @@ export default function HomePage() {
       {/* Swipe */}
       <section ref={swipeRef} className="mx-auto max-w-7xl scroll-mt-24 px-4 pt-16 sm:px-6 lg:px-8">
         <div className="overflow-hidden rounded-2xl border border-line bg-white">
-          <div className="grid gap-10 p-6 sm:p-10 lg:grid-cols-[1fr_360px] lg:items-center">
+          <div className="grid gap-6 p-5 sm:p-7 lg:grid-cols-[1fr_340px] lg:items-center">
             <div>
               <p className="text-xs font-medium uppercase tracking-[0.12em] text-coral">
                 {t('home.swipeEyebrow')}
               </p>
-              <h2 className="mt-2 whitespace-pre-line text-3xl font-semibold leading-tight text-ink sm:text-4xl">
+              <h2 className="mt-2 whitespace-pre-line text-2xl font-semibold leading-tight text-ink sm:text-3xl">
                 {t('home.swipeTitle')}
               </h2>
-              <p className="mt-4 max-w-lg text-base leading-relaxed text-muted">
+              <p className="mt-3 max-w-lg text-sm leading-relaxed text-muted sm:text-base">
                 {t('home.swipeBody')}
               </p>
-              <p className="mt-6 text-xs text-muted">
+              <p className="mt-5 text-xs text-muted">
                 {t('home.tasteRules')} · {t('home.swipeHint')}
               </p>
             </div>
 
             <div>
-              <div className="mb-3 flex items-center justify-between">
+              <div className="mb-2.5 flex items-center justify-between">
                 <span className="text-xs font-medium text-muted">{counter}</span>
                 {currentSwipe ? (
                   <FavoriteButton
@@ -329,19 +329,21 @@ export default function HomePage() {
                 <>
                   <Link
                     href={`/restaurants/${currentSwipe.slug || currentSwipe.id}`}
-                    className="block overflow-hidden rounded-xl border border-line bg-white transition hover:shadow-[0_12px_32px_rgba(28,25,23,0.08)]"
+                    className="flex items-stretch overflow-hidden rounded-xl border border-line bg-white transition hover:shadow-[0_12px_32px_rgba(28,25,23,0.08)]"
                   >
-                    <SmartImage
-                      src={currentSwipe.cover_image_url}
-                      alt={currentSwipe.name}
-                      className="aspect-[16/10] w-full"
-                    />
-                    <div className="p-4">
+                    <div className="aspect-square w-28 shrink-0 overflow-hidden bg-sand sm:w-36">
+                      <SmartImage
+                        src={currentSwipe.cover_image_url}
+                        alt={currentSwipe.name}
+                        className="h-full w-full"
+                      />
+                    </div>
+                    <div className="flex min-w-0 flex-1 flex-col justify-center p-3 sm:p-3.5">
                       <p className="text-xs font-medium text-coral">
                         {currentSwipe.cuisines?.[0]?.name || t('home.hiddenSpot')}
                       </p>
-                      <h3 className="mt-1 text-lg font-semibold text-ink">{currentSwipe.name}</h3>
-                      <div className="mt-1.5 flex flex-wrap items-center gap-3 text-sm text-muted">
+                      <h3 className="mt-0.5 truncate text-base font-semibold text-ink">{currentSwipe.name}</h3>
+                      <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
                         {currentSwipe.google_rating ? (
                           <span className="flex items-center gap-1 font-medium text-ink">
                             <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
@@ -357,7 +359,7 @@ export default function HomePage() {
                       </div>
                     </div>
                   </Link>
-                  <div className="mt-4 grid grid-cols-2 gap-3">
+                  <div className="mt-3 grid grid-cols-2 gap-3">
                     <Button variant="dark" onClick={passSwipe}>
                       <X className="h-4 w-4" /> {t('home.pass')}
                     </Button>
@@ -365,7 +367,7 @@ export default function HomePage() {
                       <Heart className="h-4 w-4 fill-coral text-coral" /> {t('home.save')}
                     </Button>
                   </div>
-                  <div className="mt-3 text-center">
+                  <div className="mt-2 text-center">
                     <Link
                       href={`/restaurants/${currentSwipe.slug || currentSwipe.id}`}
                       className="text-sm font-medium text-muted underline underline-offset-4 transition hover:text-ink"
